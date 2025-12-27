@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Football Daily Plan</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --text:#e9eefc;
+      --muted:#b2bedf;
+      --accent:#6ee7ff;
+      --line:#24355d;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --pad:14px;
+      --good:#34d399;
+      --warn:#fbbf24;
+      --rest:#fb7185;
+      --font: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(1200px 800px at 20% 0%, #142a5a 0%, var(--bg) 60%);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0;
+      background: rgba(11,15,25,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      z-index:10;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:16px}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    h1{font-size:18px;margin:0;letter-spacing:.2px}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+    button, select, input[type="text"], input[type="number"], input[type="search"]{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, #1a2a4d, #101a2d);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      box-shadow: var(--shadow);
+      font-weight:800;
+      cursor:pointer;
+    }
+    input[type="search"]{cursor:text; font-weight:700; box-shadow:none; width:100%}
+    button:active{transform:translateY(1px)}
+    select, option{background:#111a2b;color:var(--text)}
+    .selectWide{min-width:320px; width:320px; max-width:100%;}
+    @media(max-width:520px){ .selectWide{min-width:100%; width:100%;} }
+
+    .tabbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;}
+    .tabbtn{box-shadow:none;background: rgba(17,26,43,.55)}
+    .tabbtn.active{
+      border-color: rgba(110,231,255,.55);
+      background: linear-gradient(180deg, rgba(110,231,255,.14), rgba(17,26,43,.55));
+    }
+
+    .grid{display:grid; grid-template-columns: 1fr; gap:12px; margin-top:14px;}
+    @media(min-width:900px){ .grid{grid-template-columns: 1fr 1fr} .span2{grid-column: span 2} }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,31,53,.96), rgba(15,24,42,.96));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--pad);
+      box-shadow: var(--shadow);
+    }
+    .card h2{
+      margin:0 0 8px 0;
+      font-size:14px;
+      letter-spacing:.2px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+    }
+    .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(0,0,0,.12);
+      white-space:nowrap;
+    }
+
+    .dayTitle{font-size:16px;margin:0 0 8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .dayTitle strong{font-size:18px}
+    .desc{color:var(--muted);font-size:13px;line-height:1.35}
+    .divider{height:1px;background:var(--line);margin:12px 0}
+    .minirow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .right{margin-left:auto}
+
+    .pill{
+      padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+      color:var(--muted);font-size:12px;display:inline-flex;align-items:center;gap:8px;
+      background: rgba(18,26,42,.6);
+    }
+    .dot{width:10px;height:10px;border-radius:50%}
+
+    .progress{
+      height:10px;border-radius:999px;background:#0c1220;border:1px solid var(--line);
+      overflow:hidden;
+    }
+    .bar{height:100%;width:0;background: linear-gradient(90deg, var(--accent), #a78bfa); transition: width .25s ease}
+    .small{font-size:12px;color:var(--muted)}
+
+    .list{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+    .item{
+      display:flex;gap:10px;align-items:flex-start;
+      padding:12px;border-radius:14px;
+      border:1px solid rgba(110,231,255,.18);
+      background: rgba(255,255,255,.06);
+    }
+    .item input[type="checkbox"]{margin-top:3px; transform: scale(1.25)}
+    .item .txt{flex:1}
+    .item .txt .t{font-weight:900;font-size:13px}
+    .item .txt .d{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+
+    .btnGhost{box-shadow:none;background: rgba(17,26,43,.55)}
+    .btnAccent{border-color: rgba(110,231,255,.45)}
+    .btnWarn{border-color: rgba(251,191,36,.45)}
+    .btnDanger{border-color: rgba(251,113,133,.45); color:#ffd3dc}
+    .hidden{display:none !important;}
+
+    .timerBox{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      padding:12px;border-radius:14px;border:1px solid rgba(251,191,36,.25);
+      background: rgba(251,191,36,.08); margin-top:10px;
+    }
+    .timerName{font-weight:900}
+    .timeLeft{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas; font-size:14px}
+
+    textarea{
+      width:100%; min-height:90px; resize:vertical;
+      border-radius:14px; border:1px solid var(--line);
+      background: rgba(9,13,22,.35);
+      color:var(--text);
+      padding:12px;
+      outline:none;
+      font-family:var(--font);
+    }
+
+    .slotRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;
+      padding:12px; border-radius:14px; border:1px solid rgba(110,231,255,.18);
+      background: rgba(255,255,255,.05);
+    }
+    .slotLeft{min-width:240px}
+    .slotTitle{font-weight:900}
+    .slotHint{font-size:12px;color:var(--muted);margin-top:2px}
+    .slotSummary{font-size:12px;color:var(--muted);margin-top:6px}
+    .slotRight{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+    .mealCard{
+      border:1px solid rgba(110,231,255,.18);
+      background: rgba(255,255,255,.05);
+      padding:12px;
+      border-radius:14px;
+    }
+    .mealTop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;}
+    .mealName{font-weight:900}
+    .macroLine{color:var(--muted);font-size:12px;margin-top:2px}
+    .ingredients{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.35;}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Football Daily Plan</h1>
+        <div class="sub">Training + Film + Meals • Weekly reset clears training only • Meals show calories/macros in dropdown</div>
+      </div>
+      <div class="row">
+        <button id="todayBtn" class="btnGhost">Today</button>
+        <select id="daySelect" class="selectWide" aria-label="Select day"></select>
+        <button id="minModeBtn" class="btnAccent">Minimum Mode: OFF</button>
+        <button id="lowMotBtn" class="btnWarn">Low-Motivation</button>
+        <button id="resetDayBtn" class="btnDanger">Reset Day</button>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <button id="tabTraining" class="tabbtn active">Training</button>
+      <button id="tabMeals" class="tabbtn">Meals</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= TRAINING TAB ================= -->
+  <section id="trainingTab">
+    <div class="card span2">
+      <div class="dayTitle" id="dayTitle"></div>
+      <div class="desc" id="dayDesc"></div>
+
+      <div class="minirow" style="margin-top:12px;">
+        <div class="pill">
+          <span class="dot" id="stressDot"></span>
+          <span id="stressLabel"></span>
+        </div>
+
+        <div class="right" style="min-width:240px;flex:1;">
+          <div class="small" id="progressText"></div>
+          <div class="progress"><div class="bar" id="progressBar"></div></div>
+        </div>
+      </div>
+
+      <div id="timerBox" class="timerBox hidden">
+        <div>
+          <div class="timerName" id="timerLabel">Timer</div>
+          <div class="small">Countdown runs on-screen. When it hits 0, you’re done.</div>
+        </div>
+        <div class="minirow">
+          <div class="timeLeft" id="timerLeft">00:00</div>
+          <button id="stopTimerBtn" class="btnDanger">Stop</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="small">
+        Weekly reset clears ONLY training checkboxes. Film logs + meal logs stay until you clear them.
+        Minimum Mode hides BONUS/EXTRA blocks (it will still show MINIMUM + PRIMARY).
+      </div>
+    </div>
+
+    <section class="grid" id="cards"></section>
+
+    <!-- Daily Meal Schedule -->
+    <div class="card span2">
+      <h2>Daily Meal Schedule <span class="tag">6–7 meals/day</span></h2>
+      <div class="desc">
+        Pick meals per slot. Dropdown options show <strong>calories + macros</strong>.
+      </div>
+      <div class="divider"></div>
+      <div id="mealSchedule" class="list"></div>
+      <div class="divider"></div>
+      <div class="minirow">
+        <div class="pill"><span>Total</span> <strong id="mealTotal">0 kcal • P 0g • C 0g • F 0g</strong></div>
+        <button id="logMealsBtn" class="btnAccent right">Log Today’s Meals</button>
+        <button id="resetMealScheduleBtn" class="btnDanger">Reset Today’s Meal Schedule</button>
+      </div>
+      <div class="small" style="margin-top:8px;">
+        Logging records the date + totals (kcal/macros). It does not delete your selections.
+      </div>
+    </div>
+
+    <!-- Meal Logs -->
+    <div class="card span2">
+      <h2>Meal Logs <span class="tag">stays until cleared</span></h2>
+      <div class="desc">Quick history of your daily totals: date + calories/macros.</div>
+      <div class="divider"></div>
+      <div class="minirow">
+        <button id="clearMealLogsBtn" class="btnDanger">Clear Meal Logs</button>
+      </div>
+      <div id="mealLogs" class="list"></div>
+    </div>
+
+    <!-- Film -->
+    <div class="card span2">
+      <h2>Film Tracker <span class="tag">stays until cleared</span></h2>
+      <div class="desc">Log what you watched + ONE takeaway. These do NOT reset weekly.</div>
+      <div class="divider"></div>
+
+      <div class="grid">
+        <div class="card" style="background:rgba(0,0,0,.12)">
+          <h2>Add Film Log <span class="tag">fast</span></h2>
+          <div class="minirow">
+            <input id="filmPlayer" type="text" placeholder="Player/Team (ex: McCaffrey / 49ers)" style="flex:1;min-width:220px">
+            <select id="filmPos" style="min-width:180px;width:180px">
+              <option>RB</option>
+              <option>Special Teams</option>
+              <option>LB</option>
+            </select>
+            <input id="filmMin" type="number" min="0" max="240" step="5" placeholder="min" style="width:90px">
+          </div>
+          <div style="margin-top:10px;">
+            <textarea id="filmTakeaway" placeholder="ONE takeaway. Example: 'Press the hole longer before cutting.'"></textarea>
+          </div>
+          <div class="minirow" style="margin-top:10px;">
+            <button id="addFilmBtn" class="btnAccent">Add</button>
+            <button id="clearFilmBtn" class="btnDanger">Clear Film Logs</button>
+          </div>
+          <div class="small" style="margin-top:8px;">Rule: one takeaway only. Apply it tomorrow.</div>
+        </div>
+
+        <div class="card" style="background:rgba(0,0,0,.12)">
+          <h2>Film Logs <span class="tag">latest first</span></h2>
+          <div id="filmLogs" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEALS TAB ================= -->
+  <section id="mealsTab" class="hidden">
+    <div class="card span2">
+      <h2>Meals & Options <span class="tag">matches training slots</span></h2>
+      <div class="desc">
+        Every meal you can pick in Training exists here too, grouped by the same slots.
+      </div>
+      <div class="divider"></div>
+      <input id="mealSearch" type="search" placeholder="Search meals (ex: chicken, rice, yogurt, shake)..." />
+      <div class="small" style="margin-top:10px;"><strong>Macro key:</strong> P=Protein • C=Carbs • F=Fats</div>
+    </div>
+
+    <div id="mealsSections" class="grid"></div>
+  </section>
+</main>
+
+<script>
+  // ============================================================
+  // TRAINING PLAN (UPDATED to include true speed + power + COD)
+  // - Monday: fully-rested speed + power added (before skill)
+  // - Tuesday: add pogo (ankle stiffness) micro-dose at start
+  // - Wednesday: add decel/COD micro-dose (tech only)
+  // - Thursday: add hamstring + calf "insurance" finisher
+  // - Friday: main speed + power + strength day (with "speed priority rule")
+  // ============================================================
+  const PLAN = {
+    Monday:{
+      badge:"Home ~7:00 • Football: Upper lift",
+      stress:"GREEN",
+      goal:"TRUE speed exposure + power (fresh) → RB skill + hands + core. No extra conditioning.",
+      blocks:[
+        { title:"MINIMUM (25–35 min)", tag:"if low-motivation", minutes:30, items:[
+          {t:"Warm-up (5 min)", d:"Jumping jacks 60s • hip circles 10/side • ankle rocks 10/side • arm swings 20."},
+          {t:"Hands (10 min)", d:"Wall catches 5×20 (100). Rest 20–30s. Mix angles. Eyes → tuck."},
+          {t:"Core (10 min)", d:"Plank 3×45s (20s rest) + dead bug 3×8/side (slow)."},
+          {t:"Mobility (5 min)", d:"Hip flexor + calves: 1×45s/side."},
+        ]},
+
+        { title:"PRIMARY (75–100 min) — SPEED + POWER + SKILL", tag:"full rest on sprints", minutes:90, items:[
+          {t:"A) Speed warm-up (8–10 min)", d:"A-skip 2×15y • high knees 2×15y • leg swings 10/side • 2×10y build-ups @ ~70%."},
+          {t:"B) 10-yard starts (6 reps)", d:"6×10y @ 95–100%. Rest 90–120s. If form breaks, stop early."},
+          {t:"C) 20-yard accelerations (2 reps)", d:"2×20y @ ~95%. Rest 2–3 min. Smooth, aggressive drive."},
+
+          {t:"D) Power (fresh) — jumps", d:"Box jump OR broad jump 5×3. Rest 60–90s. Perfect landings."},
+          {t:"E) Power — upper", d:"Explosive push-ups 4×5. Rest 60s. (Or med ball slams 4×5 if you have one.)"},
+
+          {t:"F) RB jump-cut → burst", d:"8 reps. Approach 5y → plant → cut → sprint 10y. Rest 60–90s."},
+          {t:"G) Catch → tuck → burst", d:"6 reps. Self toss/wall → secure tuck fast → sprint 10y → hard stop. Rest 60s."},
+          {t:"H) Ball security (5 min)", d:"High & tight carry walk. Every 30s: 2 hard squeezes + 1 switch hand (tight)."},
+          {t:"I) Core + trunk", d:"Pallof press (band) 3×12/side (45s rest) + side plank 3×30–40s/side."},
+          {t:"J) Mobility finisher (8–10 min)", d:"Hip flexor 2×45s/side • hamstring 2×45s/side • calves 2×45s/side."},
+        ]},
+
+        { title:"BONUS (10–20 min)", tag:"optional", minutes:15, items:[
+          {t:"Film (10–20 min)", d:"RB vision or returner. Pause/predict 10 plays. Log 1 takeaway."},
+        ]},
+      ]
+    },
+
+    Tuesday:{
+      badge:"Home ~4:00–4:30 • Football: Tempo + Lower lift • Lifetime available",
+      stress:"YELLOW",
+      goal:"Lifetime upper + trunk + posterior chain. Add ankle stiffness micro-dose (pogo) only.",
+      blocks:[
+        { title:"MINIMUM (25 min) — RECOVERY", tag:"do this even if cooked", minutes:25, items:[
+          {t:"Stretch zone (10 min)", d:"Hips + calves + hamstrings: 2×45s each. Slow breathing."},
+          {t:"Shoulder prehab (8 min)", d:"Band ER 3×15/side + face pulls 3×15. Rest 30–45s."},
+          {t:"Core (7 min)", d:"Dead bug 3×8/side (slow) + side plank 2×35s/side."},
+        ]},
+
+        { title:"PRIMARY (75–95 min) — LIFETIME (Upper + Trunk + Posterior Chain)", tag:"solo, detailed", minutes:85, items:[
+          {t:"Pogo jumps (ankle stiffness) — 5 min", d:"3×20 sec pogo jumps (small quick hops) • Rest 40 sec. Stop if knee hurts."},
+          {t:"Warm-up (10 min)", d:"Bike 6 min easy + shoulder circles 20 + scap push-ups 2×10 + hip hinges 10."},
+
+          {t:"A1) DB Bench Press", d:"4×8 @ RPE 7–8. Rest 90s. Last 2 reps hard but clean."},
+          {t:"A2) Chest-supported row (machine or bench)", d:"4×10 @ RPE 8. Rest 90s."},
+
+          {t:"B1) Lat pulldown OR assisted pull-ups", d:"4×8–10 @ RPE 8. Rest 90s. Control negative 2–3 sec."},
+          {t:"B2) DB incline press OR machine press", d:"3×10 @ RPE 8. Rest 90s."},
+
+          {t:"C) Knee-friendly posterior chain (choose 1)", d:"Back extension 3×12 @ RPE 7–8 (60s rest) OR seated ham curl 4×10 @ RPE 8 (60–90s rest)."},
+          {t:"D) Single-leg stability (knee friendly)", d:"Step-ups (low box) 3×10/leg @ RPE 7. Rest 60–90s. Smooth."},
+
+          {t:"E) Shoulder armor", d:"Face pulls 3×15 + band external rotation 3×12/side. Rest 30–45s."},
+          {t:"F) Core / trunk", d:"Pallof press 3×12/side + farmer carry 4×30–40 sec heavy. Rest 60s."},
+
+          {t:"G) Low-impact conditioning (choose 1)", d:"Bike: 8 rounds 20 sec hard / 70 sec easy (~12 min) OR Pool: 10–15 min easy."},
+          {t:"Cooldown (8–10 min)", d:"Stretch zone + optional sauna/cold plunge."},
+        ]},
+
+        { title:"BONUS (15–20 min) — FILM", tag:"optional", minutes:18, items:[
+          {t:"Film (RB vision or ST return)", d:"15–20 min. Pause/predict 10 plays. Add 1 takeaway."},
+        ]},
+      ]
+    },
+
+    Wednesday:{
+      badge:"Home ~5:30 • Football: Hills/decel + Upper lift",
+      stress:"YELLOW/RED",
+      goal:"Technique only: decel/COD micro-dose + LB/ST angles + shoulder health. No extra max sprints.",
+      blocks:[
+        { title:"MINIMUM (20–25 min)", tag:"simple + clean", minutes:22, items:[
+          {t:"LB stance + start", d:"4 sets × 5 reps. Perfect stance, 1 step read, freeze. Rest 30s."},
+          {t:"Core", d:"Side plank 3×30s/side."},
+          {t:"Mobility", d:"Hips/ankles 6–8 min."},
+        ]},
+
+        { title:"PRIMARY (45–60 min) — TECH ONLY", tag:"walk-through pace", minutes:55, items:[
+          {t:"A) Decel to stick (6 reps)", d:"Sprint 5–7y @ ~80% → HARD stop in 2 steps → hold 2 sec. Walk-back rest."},
+          {t:"B) Shuffle → plant → fill (2×5 each way)", d:"2 rounds each direction. Controlled plant. No knee pain."},
+
+          {t:"C) ST lane walk-throughs", d:"5 lanes × 2 reps each. Leverage + breakdown at 10y. No max sprint."},
+          {t:"D) LB pursuit angles", d:"8 reps. Take correct angle, break down under control. Rest ~45s."},
+
+          {t:"E) Trunk strength", d:"Pallof press 3×12/side + band row 3×12 (45s rest)."},
+          {t:"F) Shoulder prehab", d:"Band ER 3×15/side + face pulls 3×15."},
+          {t:"G) Mobility finisher", d:"Hips/ankles 8–10 min."},
+        ]},
+
+        { title:"BONUS (10–15 min)", tag:"optional", minutes:12, items:[
+          {t:"Hands", d:"Wall catches 4×20 (80)."},
+        ]},
+      ]
+    },
+
+    Thursday:{
+      badge:"Home ~4:00–4:30 • Football: Tempo + Lower lift • Lifetime available",
+      stress:"YELLOW",
+      goal:"Lifetime upper power + trunk. Finish with hamstring + calf insurance (6–8 min).",
+      blocks:[
+        { title:"MINIMUM (30 min) — HANDS + PREHAB", tag:"quick but legit", minutes:30, items:[
+          {t:"Hands (12 min)", d:"Wall catches 6×20 (120). Rest 20–30s. Mix angles + quick tuck."},
+          {t:"Shoulder prehab (10 min)", d:"Band ER 3×15/side + face pulls 3×15 + YTWs 2×10. Rest 30–45s."},
+          {t:"Core (8 min)", d:"Side plank 3×30s/side + dead bug 2×10/side."},
+        ]},
+
+        { title:"PRIMARY (80–105 min) — LIFETIME (Upper Power + Back + Trunk)", tag:"solo, detailed", minutes:95, items:[
+          {t:"Warm-up (10 min)", d:"Bike 5 min + band pull-aparts 2×20 + scap push-ups 2×10 + shoulder CARs 5/side."},
+
+          {t:"A) Speed bench (barbell or machine)", d:"8×3 @ ~55–65% max OR RPE 6 (FAST). Rest 60s. Explode."},
+          {t:"B) Pull-ups or pulldown", d:"5×6–10 @ RPE 8. Rest 90s. Clean reps."},
+
+          {t:"C1) Seated cable row", d:"4×10 @ RPE 8. Rest 75–90s."},
+          {t:"C2) DB shoulder press (light/moderate)", d:"3×10 @ RPE 7–8. Rest 75–90s. No pain."},
+
+          {t:"D) Arms (ball security/grip support)", d:"EZ bar curl 3×12 + triceps rope pressdown 3×12. Rest 60s."},
+          {t:"E) Grip/forearms", d:"Farmer carry 5×30 sec heavy OR plate pinches 4×25 sec. Rest 60s."},
+
+          {t:"F) Core finisher", d:"Hanging knee raise 3×10–12 OR cable crunch 3×12 + Pallof 2×12/side. Rest 45–60s."},
+
+          {t:"G) Hamstring + calf insurance (6–8 min)", d:"Seated ham curl 2×12 @ RPE 8 + calf raise machine 3×10 (pause at top)."},
+          {t:"H) Recovery", d:"Stretch zone 8–10 min + optional pool 10 min easy."},
+        ]},
+
+        { title:"BONUS (10–15 min) — SKILL", tag:"optional", minutes:12, items:[
+          {t:"Returner tracking (solo)", d:"Self high toss 10–15 catches. Eyes up, hands strong, tuck fast."},
+        ]},
+      ]
+    },
+
+    Friday:{
+      badge:"School ends 12:54 • No football",
+      stress:"GREEN",
+      goal:"MAIN day: true speed + power + strength. Speed quality is priority.",
+      blocks:[
+        { title:"MINIMUM (35–45 min) — SPEED + POWER ONLY", tag:"if life happens", minutes:40, items:[
+          {t:"Warm-up (8–10 min)", d:"A-skip 2×15y • high knees 2×15y • leg swings 10/side • 2×10y build-ups."},
+          {t:"10-yard starts (4 reps)", d:"4×10y @ 100%. Rest 2 min. Perfect first 3 steps."},
+          {t:"20-yard accelerations (3 reps)", d:"3×20y @ 95–100%. Rest 3 min."},
+          {t:"Jumps (6×2)", d:"Box jump OR broad jump 6×2. Rest 90s. Stick landings."},
+          {t:"Explosive push-ups", d:"5×3–5. Rest 60–90s."},
+        ]},
+
+        { title:"PRIMARY (90–125 min) — SPEED + POWER + LIFETIME STRENGTH", tag:"speed first", minutes:110, items:[
+          {t:"A) Speed warm-up (10 min)", d:"Dynamic warm-up + 2 build-ups. Be loose before max effort."},
+          {t:"B) 10-yard starts (4 reps)", d:"4×10y @ 100%. Rest 2 min."},
+          {t:"C) 20-yard accelerations (3 reps)", d:"3×20y @ 95–100%. Rest 3 min."},
+          {t:"D) Optional 30y smooth fast (2 reps)", d:"ONLY if flat ground + knee feels good: 2×30y @ 90–95%. Rest 3–4 min."},
+
+          {t:"E) Power — jumps (6×2)", d:"Box jump OR broad jump 6×2. Rest 90s. Stop if you feel sloppy."},
+          {t:"F) Power — throws/push", d:"Med ball throw 5×3–5 (if you have one) OR explosive push-up 5×3–5."},
+
+          {t:"G) Strength rule (read this)", d:"If speed felt AMAZING → do full lift below. If speed felt SLOW/sloppy → cut lifting volume by ~25–35%."},
+
+          {t:"H) Trap bar deadlift (main)", d:"5×3 @ RPE 7–8 (fast reps). Rest 2–3 min. No grinders."},
+          {t:"I) Hack squat OR leg press", d:"4×6 @ RPE 7–8. Rest 2 min. Knee friendly depth."},
+          {t:"J) Hamstrings", d:"Seated/lying ham curl 4×10 @ RPE 8. Rest 60–90s."},
+          {t:"K) Single-leg", d:"Walking lunge 3×10/leg @ RPE 7. Rest 90s."},
+
+          {t:"L) Core/trunk", d:"Farmer carry 4×30–40 sec heavy + Pallof 2×12/side."},
+          {t:"M) Cooldown (10 min)", d:"Stretch zone + optional sauna/cold."},
+        ]},
+
+        { title:"BONUS (10–20 min)", tag:"optional", minutes:15, items:[
+          {t:"Film (15–20 min)", d:"RB or returner. Pause/predict 10 plays. Log 1 takeaway."},
+        ]},
+      ]
+    },
+
+    Saturday:{
+      badge:"Optional day • family schedule flexible",
+      stress:"GREEN/YELLOW",
+      goal:"Polish day: mobility + hands + film (or pool recovery). No pounding.",
+      blocks:[
+        { title:"MINIMUM (25 min)", tag:"if busy", minutes:25, items:[
+          {t:"Mobility flow (15 min)", d:"Hips + ankles + hamstrings. Slow controlled."},
+          {t:"Film (10 min)", d:"5–10 plays. 1 takeaway."},
+        ]},
+        { title:"PRIMARY (45–75 min) — POLISH", tag:"choose A or B", minutes:60, items:[
+          {t:"Option A — Mobility + Hands + Film", d:"Mobility 20–25 min + hands 100–150 catches + film 15–20 min."},
+          {t:"Option B — Pool recovery", d:"Pool walk/jog or easy swim 20–30 min + stretch zone 15 min + light core 8–10 min."},
+        ]},
+      ]
+    },
+
+    Sunday:{
+      badge:"OFF / Reset",
+      stress:"REST",
+      goal:"Recover and reset. Light movement only.",
+      blocks:[
+        { title:"MINIMUM (25 min)", tag:"recommended", minutes:25, items:[
+          {t:"Walk (20 min)", d:"Easy pace."},
+          {t:"Stretch (5 min)", d:"Hips/hamstrings/ankles."},
+        ]},
+        { title:"BONUS (10–15 min)", tag:"optional", minutes:12, items:[
+          {t:"Light film", d:"10 min: one thing you want to apply next week."},
+        ]},
+      ]
+    }
+  };
+
+  // ============================================================
+  // MEALS (expanded list) — dropdown shows calories/macros
+  // ============================================================
+  const MEALS = [
+    // MORNING
+    meal("eggs_oats_banana","Eggs + Oats + Banana",720,35,90,24,["3 eggs","1 cup oats","banana"],["Morning"]),
+    meal("yogurt_granola","Greek Yogurt + Granola + Honey",560,40,70,12,["Greek yogurt","granola","honey"],["Morning","Snack","Pre-Bed"]),
+    meal("bagel_turkey","Bagel + Turkey + Fruit",650,35,85,16,["bagel","turkey","fruit"],["Morning"]),
+    meal("pb_toast_milk","Peanut Butter Toast + Milk",610,24,70,26,["toast","peanut butter","milk"],["Morning"]),
+    meal("breakfast_burrito","Breakfast Burrito",780,38,78,34,["tortilla","eggs","cheese","potatoes","salsa"],["Morning"]),
+    meal("cereal_milk_fruit","Cereal + Milk + Fruit",520,18,92,10,["cereal","milk","fruit"],["Morning"]),
+
+    // PRE-WORKOUT
+    meal("banana_pretzels","Banana + Pretzels",350,5,80,2,["banana","pretzels"],["Pre-Workout"]),
+    meal("bagel_honey","Bagel + Honey",420,10,85,3,["bagel","honey"],["Pre-Workout"]),
+    meal("rice_cakes_jam","Rice Cakes + Jam",260,4,60,1,["rice cakes","jam"],["Pre-Workout"]),
+    meal("applesauce_gummies","Applesauce + Fruit Gummies",300,1,74,0,["applesauce","fruit gummies"],["Pre-Workout"]),
+    meal("granola_banana","Granola Bar + Banana",340,6,68,5,["granola bar","banana"],["Pre-Workout"]),
+    meal("white_rice_small","Small White Rice Bowl",380,7,82,2,["white rice","salt"],["Pre-Workout"]),
+
+    // POST-WORKOUT
+    meal("shake_banana","Whey Shake + Banana",420,35,55,6,["whey","banana","milk/water"],["Post-Workout"]),
+    meal("choc_milk_bar","Chocolate Milk + Granola Bar",430,18,68,10,["chocolate milk","granola bar"],["Post-Workout"]),
+    meal("turkey_sandwich","Turkey Sandwich + Fruit",650,38,85,16,["bread","turkey","cheese","fruit"],["Post-Workout","Lunch"]),
+    meal("rice_chicken_light","Chicken + Rice (light post)",620,45,85,10,["chicken","white rice","sauce"],["Post-Workout"]),
+    meal("yogurt_banana","Greek Yogurt + Banana",420,28,60,6,["Greek yogurt","banana"],["Post-Workout"]),
+
+    // LUNCH
+    meal("chicken_rice","Chicken + Rice Bowl",820,55,105,18,["chicken","white rice","veg","oil/sauce"],["Lunch","Dinner"]),
+    meal("turkey_pasta","Turkey Pasta",860,55,110,18,["pasta","turkey","marinara"],["Lunch","Dinner"]),
+    meal("chipotle_style_bowl","Burrito Bowl (rice/beans/meat)",900,55,115,22,["rice","beans","meat","salsa","cheese"],["Lunch"]),
+    meal("tuna_sandwich","Tuna Sandwich + Chips",720,40,72,28,["tuna","bread","mayo","chips"],["Lunch"]),
+    meal("chicken_wrap","Chicken Wrap",760,45,80,22,["wrap","chicken","cheese","sauce"],["Lunch"]),
+
+    // SNACK
+    meal("cottage_fruit","Cottage Cheese + Fruit",380,28,45,6,["cottage cheese","fruit"],["Snack","Pre-Bed"]),
+    meal("trailmix_jerky","Trail Mix + Jerky",520,25,35,30,["trail mix","jerky"],["Snack"]),
+    meal("pbj","PB&J Sandwich",540,18,72,20,["bread","peanut butter","jam"],["Snack"]),
+    meal("stringcheese_crackers","String Cheese + Crackers",420,18,52,16,["string cheese","crackers"],["Snack"]),
+    meal("protein_bar","Protein Bar",320,20,35,10,["protein bar"],["Snack"]),
+
+    // DINNER
+    meal("salmon_potato","Salmon + Potato",780,45,70,32,["salmon","potato","veg"],["Dinner"]),
+    meal("steak_rice","Steak + Rice",920,55,95,30,["steak","rice","veg"],["Dinner"]),
+    meal("chicken_pasta","Chicken Pasta",940,60,120,22,["pasta","chicken","sauce"],["Dinner"]),
+    meal("burger_fries","Burger + Fries (realistic)",1050,45,110,45,["burger","fries"],["Dinner"]),
+    meal("taco_plate","Taco Plate (3 tacos)",900,45,95,30,["tortillas","meat","cheese","toppings"],["Dinner"]),
+
+    // PRE-BED
+    meal("yogurt_pb","Greek Yogurt + Peanut Butter",460,35,25,22,["Greek yogurt","peanut butter"],["Pre-Bed"]),
+    meal("milk_banana","Milk + Banana",320,12,55,8,["milk","banana"],["Pre-Bed"]),
+    meal("casein_shake","Casein Shake",300,35,8,5,["casein","water/milk"],["Pre-Bed"]),
+    meal("cottage_pb","Cottage Cheese + Peanut Butter",520,38,18,28,["cottage cheese","peanut butter"],["Pre-Bed"]),
+    meal("eggs_toast_small","2 Eggs + Toast",420,22,35,20,["2 eggs","toast"],["Pre-Bed"])
+  ];
+
+  function meal(id,name,cal,P,C,F,ingredients,cats){
+    return {id,name,calories:cal,P,C,F,ingredients,categories:cats};
+  }
+
+  // Meal slots (Morning merged; no duplicate)
+  const MEAL_SLOTS = [
+    { id:"morning", title:"Morning", hint:"Main breakfast or first meal", cats:["Morning"] },
+    { id:"preWorkout", title:"Pre Football Workout", hint:"Carb heavy, low fat", cats:["Pre-Workout"] },
+    { id:"postWorkout", title:"Post Workout", hint:"Protein + carbs", cats:["Post-Workout"] },
+    { id:"lunch", title:"Lunch", hint:"Bigger meal", cats:["Lunch"] },
+    { id:"snack", title:"Afternoon Snack", hint:"Keep calories steady", cats:["Snack"] },
+    { id:"dinner", title:"Dinner", hint:"Big balanced meal", cats:["Dinner"] },
+    { id:"preBed", title:"Pre-Bed", hint:"Protein supports growth", cats:["Pre-Bed"] },
+  ];
+
+  // --------------------------
+  // Storage keys
+  // --------------------------
+  const DAY_ORDER = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const DAYS = Object.keys(PLAN);
+  const $ = (id)=>document.getElementById(id);
+
+  const KEYS = {
+    state: (day)=>`plan_v10_state_${day}`,
+    minMode: `plan_v10_minMode`,
+    film: `plan_v10_film_logs`,
+    mealLogs: `plan_v10_meal_logs`,
+    week: `plan_v10_week_id`,
+    timer: `plan_v10_timer_state`,
+    mealSchedule: (date)=>`plan_v10_meals_${date}`
+  };
+
+  function parseJSON(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch(e){ return fallback; }
+  }
+
+  function formatDate(d=new Date()){
+    const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getTodayName(){ return DAY_ORDER[new Date().getDay()]; }
+
+  function stressDotColor(stress){
+    const root = getComputedStyle(document.documentElement);
+    if(stress === "GREEN") return root.getPropertyValue("--good");
+    if(stress === "YELLOW") return root.getPropertyValue("--warn");
+    if(stress === "YELLOW/RED") return "#fb923c";
+    if(stress === "GREEN/YELLOW") return "#a3e635";
+    return root.getPropertyValue("--rest");
+  }
+
+  function getWeekId(d=new Date()){
+    const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+    const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2,"0")}`;
+  }
+
+  function weeklyResetIfNeeded(){
+    const current = getWeekId();
+    const saved = localStorage.getItem(KEYS.week);
+    if(saved === current) return;
+    DAYS.forEach(d=>localStorage.removeItem(KEYS.state(d)));
+    localStorage.setItem(KEYS.week, current);
+  }
+
+  // --------------------------
+  // Timer
+  // --------------------------
+  let timer = { running:false, endAt:0, label:"" };
+  function formatMMSS(ms){
+    const s = Math.max(0, Math.floor(ms/1000));
+    const m = String(Math.floor(s/60)).padStart(2,"0");
+    const r = String(s%60).padStart(2,"0");
+    return `${m}:${r}`;
+  }
+  function beep(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, 250);
+    }catch(e){}
+  }
+  function vibrate(){ try{ if(navigator.vibrate) navigator.vibrate([150,80,150]); }catch(e){} }
+  function saveTimer(){ localStorage.setItem(KEYS.timer, JSON.stringify(timer)); }
+  function loadTimer(){ timer = parseJSON(KEYS.timer, {running:false,endAt:0,label:""}); }
+
+  let tickInterval=null;
+  function startTimer(minutes,label){
+    timer.running=true;
+    timer.endAt=Date.now()+minutes*60*1000;
+    timer.label=label||"Timer";
+    saveTimer();
+    showTimerUI();
+    if(tickInterval) clearInterval(tickInterval);
+    tickInterval=setInterval(tick,250);
+    tick();
+  }
+  function stopTimer(){
+    timer.running=false; timer.endAt=0; timer.label="";
+    saveTimer(); showTimerUI();
+    if(tickInterval) clearInterval(tickInterval);
+    tickInterval=null;
+  }
+  function showTimerUI(){
+    const box=$("timerBox");
+    if(timer.running){
+      box.classList.remove("hidden");
+      $("timerLabel").textContent=timer.label;
+    } else {
+      box.classList.add("hidden");
+      $("timerLeft").textContent="00:00";
+    }
+  }
+  function tick(){
+    if(!timer.running) return;
+    const left=timer.endAt-Date.now();
+    $("timerLeft").textContent=formatMMSS(left);
+    if(left<=0){
+      stopTimer(); beep(); vibrate();
+      alert("Timer done. Finished.");
+    }
+  }
+
+  // --------------------------
+  // Minimum mode
+  // --------------------------
+  function getMinMode(){ return localStorage.getItem(KEYS.minMode)==="1"; }
+  function setMinMode(on){
+    localStorage.setItem(KEYS.minMode, on ? "1":"0");
+    $("minModeBtn").textContent = `Minimum Mode: ${on ? "ON":"OFF"}`;
+  }
+
+  // --------------------------
+  // Film logs
+  // --------------------------
+  function loadFilmLogs(){ return parseJSON(KEYS.film, []); }
+  function saveFilmLogs(arr){ localStorage.setItem(KEYS.film, JSON.stringify(arr)); }
+  function renderFilmLogs(){
+    const logs=loadFilmLogs();
+    const wrap=$("filmLogs");
+    wrap.innerHTML="";
+    if(!logs.length){
+      const div=document.createElement("div");
+      div.className="small";
+      div.textContent="No film logs yet.";
+      wrap.appendChild(div);
+      return;
+    }
+    logs.slice().reverse().forEach(x=>{
+      const row=document.createElement("div");
+      row.className="item";
+      row.innerHTML=`
+        <div class="txt">
+          <div class="t">${x.date} • ${x.pos} • ${x.player} • ${x.minutes} min</div>
+          <div class="d">${x.takeaway}</div>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  // --------------------------
+  // Meals
+  // --------------------------
+  function formatMealOption(m){
+    return `${m.name} — ${m.calories} kcal • P ${m.P}g • C ${m.C}g • F ${m.F}g`;
+  }
+
+  function mealsForCats(catList){
+    return MEALS.filter(m=>m.categories.some(c=>catList.includes(c)));
+  }
+
+  function loadMealScheduleForToday(){
+    return parseJSON(KEYS.mealSchedule(formatDate()), {});
+  }
+  function saveMealScheduleForToday(obj){
+    localStorage.setItem(KEYS.mealSchedule(formatDate()), JSON.stringify(obj));
+  }
+
+  function computeTodayMealTotals(){
+    const picked=loadMealScheduleForToday();
+    let total={kcal:0,P:0,C:0,F:0};
+    Object.values(picked).forEach(mealId=>{
+      const m=MEALS.find(x=>x.id===mealId);
+      if(!m) return;
+      total.kcal+=m.calories; total.P+=m.P; total.C+=m.C; total.F+=m.F;
+    });
+    return total;
+  }
+
+  function renderMealSchedule(){
+    const wrap=$("mealSchedule");
+    wrap.innerHTML="";
+    const picked=loadMealScheduleForToday();
+    let total={kcal:0,P:0,C:0,F:0};
+
+    MEAL_SLOTS.forEach(slot=>{
+      const allowedMeals=mealsForCats(slot.cats);
+      const selectedId=picked[slot.id]||"";
+      const selectedMeal=selectedId ? MEALS.find(x=>x.id===selectedId) : null;
+
+      const row=document.createElement("div");
+      row.className="slotRow";
+
+      const left=document.createElement("div");
+      left.className="slotLeft";
+      left.innerHTML=`
+        <div class="slotTitle">${slot.title}</div>
+        <div class="slotHint">${slot.hint}</div>
+        <div class="slotSummary">
+          ${selectedMeal
+            ? `${selectedMeal.name} — ${selectedMeal.calories} kcal • P ${selectedMeal.P}g • C ${selectedMeal.C}g • F ${selectedMeal.F}g`
+            : `Pick a meal for this slot`
+          }
+        </div>
+      `;
+
+      const right=document.createElement("div");
+      right.className="slotRight";
+
+      const select=document.createElement("select");
+      select.className="selectWide";
+
+      const opt0=document.createElement("option");
+      opt0.value="";
+      opt0.textContent="Select best option…";
+      select.appendChild(opt0);
+
+      allowedMeals.forEach(m=>{
+        const opt=document.createElement("option");
+        opt.value=m.id;
+        opt.textContent=formatMealOption(m);
+        if(m.id===selectedId) opt.selected=true;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener("change", ()=>{
+        const now=loadMealScheduleForToday();
+        if(select.value) now[slot.id]=select.value;
+        else delete now[slot.id];
+        saveMealScheduleForToday(now);
+        renderMealSchedule();
+      });
+
+      const clearBtn=document.createElement("button");
+      clearBtn.className="btnDanger";
+      clearBtn.textContent="Clear";
+      clearBtn.addEventListener("click", ()=>{
+        const now=loadMealScheduleForToday();
+        delete now[slot.id];
+        saveMealScheduleForToday(now);
+        renderMealSchedule();
+      });
+
+      right.appendChild(select);
+      right.appendChild(clearBtn);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      wrap.appendChild(row);
+
+      if(selectedMeal){
+        total.kcal+=selectedMeal.calories;
+        total.P+=selectedMeal.P; total.C+=selectedMeal.C; total.F+=selectedMeal.F;
+      }
+    });
+
+    $("mealTotal").textContent = `${total.kcal} kcal • P ${total.P}g • C ${total.C}g • F ${total.F}g`;
+  }
+
+  // Meal Logs
+  function loadMealLogs(){ return parseJSON(KEYS.mealLogs, []); }
+  function saveMealLogs(arr){ localStorage.setItem(KEYS.mealLogs, JSON.stringify(arr)); }
+  function renderMealLogs(){
+    const logs=loadMealLogs();
+    const wrap=$("mealLogs");
+    wrap.innerHTML="";
+    if(!logs.length){
+      const div=document.createElement("div");
+      div.className="small";
+      div.textContent="No meal logs yet.";
+      wrap.appendChild(div);
+      return;
+    }
+    logs.slice().reverse().forEach(x=>{
+      const row=document.createElement("div");
+      row.className="item";
+      row.innerHTML=`
+        <div class="txt">
+          <div class="t">${x.date}</div>
+          <div class="d">${x.kcal} kcal • P ${x.P}g • C ${x.C}g • F ${x.F}g</div>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  // Meals tab grouped like training
+  function renderMealsTab(){
+    const query=($("mealSearch").value||"").trim().toLowerCase();
+    const sectionsWrap=$("mealsSections");
+    sectionsWrap.innerHTML="";
+
+    const groups = [
+      {title:"Morning", cats:["Morning"]},
+      {title:"Pre Football Workout", cats:["Pre-Workout"]},
+      {title:"Post Workout", cats:["Post-Workout"]},
+      {title:"Lunch", cats:["Lunch"]},
+      {title:"Afternoon Snack", cats:["Snack"]},
+      {title:"Dinner", cats:["Dinner"]},
+      {title:"Pre-Bed", cats:["Pre-Bed"]},
+    ];
+
+    groups.forEach(g=>{
+      const meals = mealsForCats(g.cats).filter(m=>{
+        if(!query) return true;
+        const hay=(m.name+" "+m.ingredients.join(" ")).toLowerCase();
+        return hay.includes(query);
+      });
+      if(query && meals.length===0) return;
+
+      const card=document.createElement("div");
+      card.className="card";
+      card.innerHTML=`<h2>${g.title} <span class="tag">${meals.length} options</span></h2>
+                      <div class="desc">These are the exact meals available to select for this slot.</div>
+                      <div class="divider"></div>`;
+
+      meals.forEach(m=>{
+        const div=document.createElement("div");
+        div.className="mealCard";
+        div.style.marginBottom="10px";
+        div.innerHTML=`
+          <div class="mealTop">
+            <div>
+              <div class="mealName">${m.name}</div>
+              <div class="macroLine">${m.calories} kcal • P ${m.P}g • C ${m.C}g • F ${m.F}g</div>
+            </div>
+            <span class="tag">${m.categories.join(", ")}</span>
+          </div>
+          <div class="ingredients"><strong>Ingredients:</strong><br>${m.ingredients.map(i=>"• "+i).join("<br>")}</div>
+        `;
+        card.appendChild(div);
+      });
+
+      sectionsWrap.appendChild(card);
+    });
+  }
+
+  // --------------------------
+  // Training render
+  // --------------------------
+  function renderDay(day){
+    const data=PLAN[day];
+    const state=parseJSON(KEYS.state(day), {});
+    const minMode=getMinMode();
+
+    $("dayTitle").innerHTML=`<strong>${day}</strong><span class="tag">${data.badge}</span>`;
+    $("dayDesc").textContent=`Goal: ${data.goal}`;
+    $("stressLabel").textContent=`Stress: ${data.stress}`;
+    $("stressDot").style.background=stressDotColor(data.stress);
+
+    const cards=$("cards");
+    cards.innerHTML="";
+
+    let total=0, done=0;
+
+    data.blocks.forEach((block, bi)=>{
+      // Minimum Mode: hide BONUS/EXTRA only
+      const isBonus = block.title.toUpperCase().includes("BONUS") || block.title.toUpperCase().includes("EXTRA");
+      if(minMode && isBonus) return;
+
+      const card=document.createElement("div");
+      card.className="card";
+
+      const header=document.createElement("div");
+      header.className="minirow";
+      header.style.justifyContent="space-between";
+      header.innerHTML=`
+        <h2 style="margin:0">${block.title} <span class="tag">${block.tag||""}</span></h2>
+        <button class="btnGhost btnAccent" data-min="${block.minutes||15}" data-label="${day} • ${block.title}">
+          Start ${block.minutes||15}m
+        </button>
+      `;
+      header.querySelector("button").addEventListener("click",(e)=>{
+        const m=parseInt(e.currentTarget.getAttribute("data-min"),10)||15;
+        const label=e.currentTarget.getAttribute("data-label")||"Timer";
+        startTimer(m,label);
+      });
+
+      card.appendChild(header);
+
+      const list=document.createElement("div");
+      list.className="list";
+
+      block.items.forEach((it, ii)=>{
+        total++;
+        const key=`${bi}_${ii}`;
+        const checked=!!state[key];
+        if(checked) done++;
+
+        const row=document.createElement("label");
+        row.className="item";
+        row.innerHTML=`
+          <input type="checkbox" ${checked?"checked":""} />
+          <div class="txt">
+            <div class="t">${it.t}</div>
+            <div class="d">${it.d||""}</div>
+          </div>
+        `;
+        row.querySelector("input").addEventListener("change",(ev)=>{
+          const st=parseJSON(KEYS.state(day), {});
+          st[key]=ev.target.checked;
+          localStorage.setItem(KEYS.state(day), JSON.stringify(st));
+          renderDay(day);
+        });
+        list.appendChild(row);
+      });
+
+      card.appendChild(list);
+      cards.appendChild(card);
+    });
+
+    const pct=total?Math.round((done/total)*100):0;
+    $("progressText").textContent=`Progress: ${done}/${total} (${pct}%)`;
+    $("progressBar").style.width=`${pct}%`;
+
+    showTimerUI();
+    renderMealSchedule();
+  }
+
+  // --------------------------
+  // Tabs
+  // --------------------------
+  function setTab(which){
+    const tBtn=$("tabTraining");
+    const mBtn=$("tabMeals");
+    const tTab=$("trainingTab");
+    const mTab=$("mealsTab");
+
+    if(which==="meals"){
+      tBtn.classList.remove("active");
+      mBtn.classList.add("active");
+      tTab.classList.add("hidden");
+      mTab.classList.remove("hidden");
+      renderMealsTab();
+    } else {
+      mBtn.classList.remove("active");
+      tBtn.classList.add("active");
+      mTab.classList.add("hidden");
+      tTab.classList.remove("hidden");
+    }
+  }
+
+  // --------------------------
+  // Init
+  // --------------------------
+  function init(){
+    weeklyResetIfNeeded();
+    loadTimer();
+
+    const sel=$("daySelect");
+    Object.keys(PLAN).forEach(d=>{
+      const opt=document.createElement("option");
+      opt.value=d; opt.textContent=d;
+      sel.appendChild(opt);
+    });
+
+    const startDay=getTodayName();
+    sel.value=startDay;
+
+    $("todayBtn").addEventListener("click", ()=>{
+      const d=getTodayName();
+      sel.value=d;
+      renderDay(d);
+    });
+    sel.addEventListener("change", ()=>renderDay(sel.value));
+
+    $("minModeBtn").addEventListener("click", ()=>{
+      setMinMode(!getMinMode());
+      renderDay(sel.value);
+    });
+
+    $("lowMotBtn").addEventListener("click", ()=>{
+      setMinMode(true);
+      renderDay(sel.value);
+      startTimer(20, "Low-Motivation Minimum");
+    });
+
+    $("resetDayBtn").addEventListener("click", ()=>{
+      const d=sel.value;
+      if(confirm(`Reset checkmarks for ${d}?`)){
+        localStorage.removeItem(KEYS.state(d));
+        renderDay(d);
+      }
+    });
+
+    $("stopTimerBtn").addEventListener("click", stopTimer);
+
+    // film
+    $("addFilmBtn").addEventListener("click", ()=>{
+      const player=$("filmPlayer").value.trim()||"Unknown";
+      const pos=$("filmPos").value;
+      const minutes=parseInt($("filmMin").value||"0",10)||0;
+      const takeaway=($("filmTakeaway").value||"").trim();
+      if(!takeaway){ alert("Add ONE takeaway (required)."); return; }
+      const logs=loadFilmLogs();
+      logs.push({date:formatDate(), player, pos, minutes, takeaway});
+      saveFilmLogs(logs);
+      $("filmTakeaway").value="";
+      renderFilmLogs();
+    });
+
+    $("clearFilmBtn").addEventListener("click", ()=>{
+      if(confirm("Clear ALL film logs?")){
+        saveFilmLogs([]);
+        renderFilmLogs();
+      }
+    });
+
+    // meals: reset schedule
+    $("resetMealScheduleBtn").addEventListener("click", ()=>{
+      if(confirm("Reset today’s meal schedule selections?")){
+        saveMealScheduleForToday({});
+        renderMealSchedule();
+      }
+    });
+
+    // meals: log today totals
+    $("logMealsBtn").addEventListener("click", ()=>{
+      const totals=computeTodayMealTotals();
+      const logs=loadMealLogs();
+      logs.push({date:formatDate(), kcal:totals.kcal, P:totals.P, C:totals.C, F:totals.F});
+      saveMealLogs(logs);
+      renderMealLogs();
+      alert("Logged today’s meal totals.");
+    });
+
+    $("clearMealLogsBtn").addEventListener("click", ()=>{
+      if(confirm("Clear ALL meal logs?")){
+        saveMealLogs([]);
+        renderMealLogs();
+      }
+    });
+
+    // tabs + search
+    $("tabTraining").addEventListener("click", ()=>setTab("training"));
+    $("tabMeals").addEventListener("click", ()=>setTab("meals"));
+    $("mealSearch").addEventListener("input", ()=>renderMealsTab());
+
+    // restore timer
+    if(timer.running){
+      showTimerUI();
+      if(tickInterval) clearInterval(tickInterval);
+      tickInterval=setInterval(tick,250);
+      tick();
+    } else {
+      showTimerUI();
+    }
+
+    setMinMode(getMinMode());
+    setTab("training");
+    renderFilmLogs();
+    renderMealSchedule();
+    renderMealLogs();
+    renderDay(startDay);
+  }
+
+  init();
+</script>
+</body>
+</html>
